@@ -1,0 +1,327 @@
+{% extends 'base.html' %}
+
+{% block title %}Employee Directory - Workplace System{% endblock %}
+
+{% block page_title %}Employee Directory{% endblock %}
+
+{% block content %}
+<!-- Header Section -->
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h2><i class="fas fa-users me-2"></i>Employee Directory</h2>
+        <p class="text-muted">Manage and view all company employees</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{% url 'employees:create' %}" class="btn btn-primary">
+            <i class="fas fa-plus me-1"></i>Add New Employee
+        </a>
+    </div>
+</div>
+
+<!-- Search and Filter Section -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-4">
+                <label for="search" class="form-label">Search Employees</label>
+                <input type="text" class="form-control" id="search" name="search" 
+                       placeholder="Name, ID, or department..." value="{{ search_query }}">
+            </div>
+            <div class="col-md-3">
+                <label for="department" class="form-label">Department</label>
+                <select class="form-select" id="department" name="department">
+                    <option value="">All Departments</option>
+                    {% for dept in departments %}
+                        <option value="{{ dept.id }}" {% if department_filter == dept.id|stringformat:"s" %}selected{% endif %}>
+                            {{ dept.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="employment_type" class="form-label">Employment Type</label>
+                <select class="form-select" id="employment_type" name="employment_type">
+                    <option value="">All Types</option>
+                    {% for type_value, type_label in employment_types %}
+                        <option value="{{ type_value }}" {% if type_filter == type_value %}selected{% endif %}>
+                            {{ type_label }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-outline-primary w-100">
+                    <i class="fas fa-search me-1"></i>Filter
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Results Summary -->
+<div class="row mb-3">
+    <div class="col-md-6">
+        <p class="text-muted mb-0">
+            Showing {{ page_obj.start_index }}-{{ page_obj.end_index }} of {{ total_employees }} employees
+        </p>
+    </div>
+    <div class="col-md-6 text-end">
+        <div class="btn-group btn-group-sm" role="group">
+            <input type="radio" class="btn-check" name="viewType" id="gridView" checked onclick="switchView('grid')">
+            <label class="btn btn-outline-secondary" for="gridView">
+                <i class="fas fa-th-large"></i>
+            </label>
+            
+            <input type="radio" class="btn-check" name="viewType" id="listView" onclick="switchView('list')">
+            <label class="btn btn-outline-secondary" for="listView">
+                <i class="fas fa-list"></i>
+            </label>
+        </div>
+    </div>
+</div>
+
+<!-- Employee Grid -->
+<div id="employeeGrid">
+    {% if page_obj %}
+        <div class="row">
+            {% for employee in page_obj %}
+            <div class="col-md-6 col-lg-4 col-xl-3 mb-4 employee-card">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center">
+                        <!-- Profile Picture -->
+                        <div class="mb-3">
+                            {% if employee.profile_picture %}
+                                <img src="{{ employee.profile_picture.url }}" alt="{{ employee.user.get_full_name }}" 
+                                     class="rounded-circle border" style="width: 80px; height: 80px; object-fit: cover;">
+                            {% else %}
+                                <div class="rounded-circle d-inline-flex align-items-center justify-content-center text-white fw-bold border"
+                                     style="width: 80px; height: 80px; font-size: 1.5rem; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                                    {% if employee.user.first_name %}
+                                        {{ employee.user.first_name.0 }}{{ employee.user.last_name.0|default:"" }}
+                                    {% else %}
+                                        {{ employee.user.username.0|upper }}
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Employee Info -->
+                        <h5 class="card-title mb-1">
+                            {{ employee.user.get_full_name|default:employee.user.username }}
+                        </h5>
+                        
+                        {% if employee.position %}
+                            <p class="text-primary small fw-semibold mb-2">{{ employee.position.title }}</p>
+                        {% endif %}
+                        
+                        <div class="text-muted small mb-3">
+                            <div class="mb-1">
+                                <i class="fas fa-id-badge me-1"></i>{{ employee.employee_id }}
+                            </div>
+                            {% if employee.department %}
+                                <div class="mb-1">
+                                    <i class="fas fa-building me-1"></i>{{ employee.department.name }}
+                                </div>
+                            {% endif %}
+                            <div class="mb-1">
+                                <i class="fas fa-calendar me-1"></i>{{ employee.years_of_service }} year{{ employee.years_of_service|pluralize }} service
+                            </div>
+                        </div>
+                        
+                        <!-- Status Badge -->
+                        <div class="mb-3">
+                            <span class="badge bg-{% if employee.employment_status == 'active' %}success{% elif employee.employment_status == 'on_leave' %}warning{% else %}secondary{% endif %}">
+                                {{ employee.get_employment_status_display }}
+                            </span>
+                            <span class="badge bg-light text-dark">
+                                {{ employee.get_employment_type_display }}
+                            </span>
+                        </div>
+                        
+                        <!-- Action Buttons -->
+                        <div class="d-flex gap-2 justify-content-center">
+                            <a href="{% url 'employees:detail' employee.pk %}" class="btn btn-sm btn-primary">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <a href="{% url 'employees:edit' employee.pk %}" class="btn btn-sm btn-outline-secondary">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            {% if employee.user.email %}
+                                <a href="mailto:{{ employee.user.email }}" class="btn btn-sm btn-outline-success">
+                                    <i class="fas fa-envelope"></i>
+                                </a>
+                            {% endif %}
+                            {% if employee.phone %}
+                                <a href="tel:{{ employee.phone }}" class="btn btn-sm btn-outline-info">
+                                    <i class="fas fa-phone"></i>
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-users text-muted" style="font-size: 4rem; opacity: 0.3;"></i>
+            <h4 class="mt-3 text-muted">No Employees Found</h4>
+            <p class="text-muted mb-4">
+                {% if search_query or department_filter or type_filter %}
+                    No employees match your current filters. Try adjusting your search criteria.
+                {% else %}
+                    Start by adding your first employee to the system.
+                {% endif %}
+            </p>
+            {% if not search_query and not department_filter and not type_filter %}
+                <a href="{% url 'employees:create' %}" class="btn btn-primary">
+                    <i class="fas fa-plus me-1"></i>Add First Employee
+                </a>
+            {% else %}
+                <a href="{% url 'employees:list' %}" class="btn btn-outline-primary">
+                    <i class="fas fa-times me-1"></i>Clear Filters
+                </a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+
+<!-- Employee List View (Hidden by default) -->
+<div id="employeeList" style="display: none;">
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th>Employee</th>
+                        <th>Position</th>
+                        <th>Department</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for employee in page_obj %}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                {% if employee.profile_picture %}
+                                    <img src="{{ employee.profile_picture.url }}" alt="{{ employee.user.get_full_name }}" 
+                                         class="rounded-circle me-3" style="width: 40px; height: 40px; object-fit: cover;">
+                                {% else %}
+                                    <div class="rounded-circle d-inline-flex align-items-center justify-content-center text-white fw-bold me-3"
+                                         style="width: 40px; height: 40px; font-size: 0.9rem; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                                        {% if employee.user.first_name %}
+                                            {{ employee.user.first_name.0 }}{{ employee.user.last_name.0|default:"" }}
+                                        {% else %}
+                                            {{ employee.user.username.0|upper }}
+                                        {% endif %}
+                                    </div>
+                                {% endif %}
+                                <div>
+                                    <div class="fw-semibold">{{ employee.user.get_full_name|default:employee.user.username }}</div>
+                                    <small class="text-muted">{{ employee.employee_id }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>{{ employee.position.title|default:"-" }}</td>
+                        <td>{{ employee.department.name|default:"-" }}</td>
+                        <td>
+                            <span class="badge bg-light text-dark">
+                                {{ employee.get_employment_type_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge bg-{% if employee.employment_status == 'active' %}success{% elif employee.employment_status == 'on_leave' %}warning{% else %}secondary{% endif %}">
+                                {{ employee.get_employment_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'employees:detail' employee.pk %}" class="btn btn-outline-primary" title="View Details">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="{% url 'employees:edit' employee.pk %}" class="btn btn-outline-secondary" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Pagination -->
+{% if page_obj.has_other_pages %}
+<nav aria-label="Employee pagination" class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if department_filter %}&department={{ department_filter }}{% endif %}{% if type_filter %}&employment_type={{ type_filter }}{% endif %}">
+                    <i class="fas fa-chevron-left"></i>
+                </a>
+            </li>
+        {% endif %}
+        
+        {% for num in page_obj.paginator.page_range %}
+            {% if page_obj.number == num %}
+                <li class="page-item active">
+                    <span class="page-link">{{ num }}</span>
+                </li>
+            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}{% if department_filter %}&department={{ department_filter }}{% endif %}{% if type_filter %}&employment_type={{ type_filter }}{% endif %}">
+                        {{ num }}
+                    </a>
+                </li>
+            {% endif %}
+        {% endfor %}
+        
+        {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if department_filter %}&department={{ department_filter }}{% endif %}{% if type_filter %}&employment_type={{ type_filter }}{% endif %}">
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+            </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function switchView(viewType) {
+    const gridView = document.getElementById('employeeGrid');
+    const listView = document.getElementById('employeeList');
+    
+    if (viewType === 'grid') {
+        gridView.style.display = 'block';
+        listView.style.display = 'none';
+    } else {
+        gridView.style.display = 'none';
+        listView.style.display = 'block';
+    }
+}
+
+// Real-time search functionality
+document.getElementById('search').addEventListener('input', function() {
+    // You can implement AJAX search here for better UX
+    // For now, we'll use the form submission
+});
+
+// Add loading animation to cards
+document.addEventListener('DOMContentLoaded', function() {
+    const cards = document.querySelectorAll('.employee-card .card');
+    cards.forEach((card, index) => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        
+        setTimeout(() => {
+            card.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';

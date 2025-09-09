@@ -1,0 +1,241 @@
+# User Acceptance Testing (UAT) Script
+## Workplace Management System
+
+### Pre-Test Setup
+- [ ] System is running on: `http://127.0.0.1:8000`
+- [ ] Test database is clean with sample data
+- [ ] All test user accounts are created
+- [ ] Browser is Chrome/Firefox (latest version)
+
+---
+
+## Test Scenario 1: System Login & Navigation
+**Objective**: Verify users can login and navigate the system
+
+### Test Steps:
+1. **Navigate to Login Page**
+   - [ ] Visit `http://127.0.0.1:8000`
+   - [ ] Verify redirect to login page
+   - [ ] Check login form is displayed properly
+
+2. **Login with Valid Credentials**
+   - [ ] Enter username: `admin`
+   - [ ] Enter password: `[your_admin_password]`
+   - [ ] Click "Sign In"
+   - [ ] Verify successful login and redirect to dashboard
+
+3. **Navigation Testing**
+   - [ ] Click "Dashboard" - verify dashboard loads
+   - [ ] Click "Employees" - verify employee list loads
+   - [ ] Check sidebar navigation is responsive
+   - [ ] Verify user info displays correctly in top bar
+
+**Expected Results**: ✅ User can login and navigate seamlessly
+
+---
+
+## Test Scenario 2: Employee Management
+**Objective**: Test complete employee management workflow
+
+### Test Steps:
+1. **View Employee List**
+   - [ ] Navigate to Employee List
+   - [ ] Verify employee cards display properly
+   - [ ] Test grid/list view toggle
+   - [ ] Check pagination works (if >12 employees)
+
+2. **Search Functionality**
+   - [ ] Enter search term in search box
+   - [ ] Verify real-time filtering works
+   - [ ] Test search by name, ID, department
+   - [ ] Clear search and verify all employees show
+
+3. **Filter Functionality**
+   - [ ] Select department filter
+   - [ ] Verify only employees from that department show
+   - [ ] Select employment type filter
+   - [ ] Test combination of search + filter
+
+4. **Add New Employee**
+   - [ ] Click "Add New Employee"
+   - [ ] Fill all required fields:
+     - Username: `testuser123`
+     - First Name: `Test`
+     - Last Name: `User`
+     - Email: `test@company.com`
+     - Employee ID: `TEST001`
+     - Department: Select any
+     - Hire Date: Today's date
+   - [ ] Submit form
+   - [ ] Verify success message appears
+   - [ ] Verify new employee appears in list
+
+5. **View Employee Details**
+   - [ ] Click on any employee card
+   - [ ] Verify detailed view loads correctly
+   - [ ] Check all tabs work (Personal Info, Performance, Leave History)
+   - [ ] Verify contact information is clickable
+
+6. **Edit Employee**
+   - [ ] Click "Edit Employee" button
+   - [ ] Modify some fields (phone, address)
+   - [ ] Save changes
+   - [ ] Verify success message
+   - [ ] Verify changes are reflected
+
+**Expected Results**: ✅ Complete employee management works flawlessly
+
+---
+
+## Test Scenario 3: Dashboard Functionality
+**Objective**: Verify dashboard displays correct information
+
+### Test Steps:
+1. **Main Dashboard**
+   - [ ] Navigate to main dashboard
+   - [ ] Verify statistics cards show correct numbers
+   - [ ] Check welcome message displays user name
+   - [ ] Verify quick action buttons work
+
+2. **Employee Dashboard**
+   - [ ] Navigate to Employee Dashboard
+   - [ ] Verify employee statistics are correct
+   - [ ] Check department distribution chart
+   - [ ] Verify recent activity shows latest actions
+   - [ ] Test quick action buttons
+
+**Expected Results**: ✅ Dashboard shows accurate, real-time data
+
+---
+
+## Test Scenario 4: Responsive Design
+**Objective**: Test system works on different screen sizes
+
+### Test Steps:
+1. **Desktop View (1920x1080)**
+   - [ ] All elements display properly
+   - [ ] Sidebar navigation works
+   - [ ] Tables and cards are well-spaced
+
+2. **Tablet View (768px)**
+   - [ ] Sidebar collapses appropriately
+   - [ ] Cards stack properly
+   - [ ] All functionality remains accessible
+
+3. **Mobile View (375px)**
+   - [ ] Mobile menu button appears
+   - [ ] Navigation is accessible via hamburger menu
+   - [ ] Forms are easy to use on mobile
+   - [ ] Tables scroll horizontally if needed
+
+**Expected Results**: ✅ Fully responsive across all devices
+
+---
+
+## Test Scenario 5: Performance Testing
+**Objective**: Verify system performs well under normal load
+
+### Test Steps:
+1. **Page Load Times**
+   - [ ] Dashboard loads in <2 seconds
+   - [ ] Employee list loads in <3 seconds
+   - [ ] Employee detail page loads in <2 seconds
+   - [ ] Search results appear in <1 second
+
+2. **Large Data Sets**
+   - [ ] System handles 100+ employees smoothly
+   - [ ] Pagination works efficiently
+   - [ ] Search remains fast with large datasets
+
+**Expected Results**: ✅ System performs well under normal usage
+
+---
+
+## Test Scenario 6: Error Handling
+**Objective**: Test system handles errors gracefully
+
+### Test Steps:
+1. **Form Validation**
+   - [ ] Try submitting empty required fields
+   - [ ] Verify appropriate error messages show
+   - [ ] Test duplicate employee ID
+   - [ ] Test invalid email format
+
+2. **Invalid URLs**
+   - [ ] Try accessing non-existent employee ID
+   - [ ] Verify 404 or appropriate error page
+
+3. **Session Timeout**
+   - [ ] Let session expire
+   - [ ] Try accessing protected pages
+   - [ ] Verify redirect to login
+
+**Expected Results**: ✅ System handles errors gracefully with helpful messages
+
+---
+
+## Test Scenario 7: Data Integrity
+**Objective**: Ensure data consistency across the system
+
+### Test Steps:
+1. **Department Employee Count**
+   - [ ] Note employee count for a department
+   - [ ] Add employee to that department
+   - [ ] Verify count increases by 1
+   - [ ] Move employee to different department
+   - [ ] Verify counts update correctly
+
+2. **Search Consistency**
+   - [ ] Add new employee
+   - [ ] Immediately search for them
+   - [ ] Verify they appear in results
+
+**Expected Results**: ✅ Data remains consistent across all operations
+
+---
+
+## Bug Report Template
+
+If any issues are found during testing, use this template:
+
+### Bug Report #___
+
+**Test Scenario**: 
+**Steps to Reproduce**:
+1. 
+2. 
+3. 
+
+**Expected Result**: 
+**Actual Result**: 
+**Severity**: Critical/High/Medium/Low
+**Browser**: Chrome/Firefox/Safari
+**Screen Size**: Desktop/Tablet/Mobile
+**Screenshot**: [Attach if applicable]
+
+---
+
+## Sign-off
+
+### Tester Information
+- **Name**: ________________
+- **Date**: ________________
+- **Browser Used**: ________________
+- **Screen Resolution**: ________________
+
+### Test Results Summary
+- **Total Tests**: ___ 
+- **Passed**: ___
+- **Failed**: ___
+- **Issues Found**: ___
+
+### Overall Assessment
+- [ ] ✅ **PASS** - System ready for deployment
+- [ ] ❌ **FAIL** - Issues need to be resolved before deployment
+
+**Additional Comments**:
+_________________________________
+_________________________________
+_________________________________
+
+**Tester Signature**: ________________
